@@ -49,8 +49,8 @@ jobs:
       - name: Set variables
         id: set_variables
         run: |
-          echo "GCP_PROJECT_ID=${{ inputs.email_notifier && format('{0}-{1}', vars.PROJECT_ID, env.dev_prefix) }}" >> $GITHUB_OUTPUT
-          echo "GCP_REGION=${{ inputs.email_notifier && format('{0}-{1}', vars.REGION, env.dev_prefix) }}" >> $GITHUB_OUTPUT
+          echo "GCP_PROJECT_ID=${{ format('{0}-{1}', vars.PROJECT_ID, env.dev_prefix) }}" >> $GITHUB_OUTPUT
+          echo "GCP_REGION=${{ format('{0}-{1}', vars.REGION, env.dev_prefix) }}" >> $GITHUB_OUTPUT
 
 
 
