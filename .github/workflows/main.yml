@@ -1,0 +1,89 @@
+name: Create Development Environment Exp
+
+on:
+  workflow_dispatch:
+    inputs:
+      job1:
+        description: 'Job 1'
+        type: boolean
+        default: true
+      job2:
+        description: 'Job 2'
+        type: boolean
+        default: true
+
+env:
+  dev_prefix: ${{ vars.DEV_PREFIX || 'dev' }}
+
+jobs:
+  set-environment:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      env: ${{ steps.set_env.outputs.env }}
+    steps:
+      - name: Set environment
+        id: set_env
+        run: |
+          echo "${{ github.ref }}"
+          if [ "${{ github.ref }}" == "refs/heads/feature/test" ]; then
+            echo "env=review" >> "$GITHUB_OUTPUT"
+          else
+            echo "Branch ${{ github.ref }} not accepted. Please specify the development branch."
+            exit 1
+          fi
+  
+  set-variables:
+    runs-on: ubuntu-latest
+    needs: set-environment
+    environment: ${{ needs.set-environment.outputs.env }}
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      GCP_PROJECT_ID: ${{ steps.set_variables.outputs.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ steps.set_variables.outputs.GCP_REGION }}
+    steps:
+      - name: Set variables
+        id: set_variables
+        run: |
+          echo "GCP_PROJECT_ID=${{ inputs.email_notifier && format('{0}-{1}', vars.PROJECT_ID, env.dev_prefix) }}" >> $GITHUB_OUTPUT
+          echo "GCP_REGION=${{ inputs.email_notifier && format('{0}-{1}', vars.REGION, env.dev_prefix) }}" >> $GITHUB_OUTPUT
+
+
+
+  run_job_1:
+    if: inputs.job1
+    runs-on: ubuntu-latest
+    needs: [set-environment, set-variables]
+    environment: ${{ needs.set-environment.outputs.env }}
+    permissions:
+      id-token: write
+      contents: read
+      issues: write
+    steps:
+      - name: Create
+        run: |
+          echo "${{ env.dev_prefix }}"
+          echo "Check ${{ needs.set-variables.outputs.GCP_PROJECT_ID }}"
+          echo "Check ${{ needs.set-variables.outputs.GCP_REGION }}"
+
+
+  run_job_2:
+    if: inputs.job1
+    runs-on: ubuntu-latest
+    needs: [set-environment, set-variables]
+    environment: ${{ needs.set-environment.outputs.env }}
+    permissions:
+      id-token: write
+      contents: read
+      issues: write
+    steps:
+      - name: Create
+        run: |
+          echo "${{ env.dev_prefix }}"
+          echo "Check ${{ needs.set-variables.outputs.GCP_PROJECT_ID }}"
+          echo "Check ${{ needs.set-variables.outputs.GCP_REGION }}"
+
